@@ -2,11 +2,13 @@
 # dependency versions sweep).
 #
 # Calls the org's reusable workflow (smgglrs-ai/.github/.github/workflows/
-# cargo-deny.yml@v2) with the SHARED DEFAULT policy (.github repo's
-# deny.toml, checked out at this call's ref): this repo's locked tree
-# carries no tracked advisory exceptions — the 2026-12-29 sweep audit
-# found zero RUSTSEC advisories, zero yanked pins, and a license tree
-# fully covered by the shared allowlist (cargo deny check advisories
+# cargo-deny.yml@v3 — v2's shared-default checkout was broken by the
+# action_ref bug this adoption run found, run 52533473151; v3 pins the
+# policy checkout to the policy-ref input, default v3) with the SHARED
+# DEFAULT policy (.github repo's deny.toml at ref v3): this repo's locked
+# tree carries no tracked advisory exceptions — the 2026-12-29 sweep
+# audit found zero RUSTSEC advisories, zero yanked pins, and a license
+# tree fully covered by the shared allowlist (cargo deny check advisories
 # bans licenses sources, all four green, all-features graph, cargo-deny
 # 0.21.0).
 #
@@ -38,7 +40,8 @@ concurrency:
 
 jobs:
   deny:
-    uses: smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v2
+    uses: smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v3
     # No `config` input: the shared default policy (empty advisory ignore
     # list — no vulnerability may be ignored). No `arguments` override: the
     # default --all-features matches this repo's CI graph (axum feature in).
+    # No `policy-ref` override: its default (v3) IS this call's pin.
