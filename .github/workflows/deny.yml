@@ -1,0 +1,44 @@
+# cargo-deny supply-chain gate (org #5's rung, adopted in the org #9
+# dependency versions sweep).
+#
+# Calls the org's reusable workflow (smgglrs-ai/.github/.github/workflows/
+# cargo-deny.yml@v2) with the SHARED DEFAULT policy (.github repo's
+# deny.toml, checked out at this call's ref): this repo's locked tree
+# carries no tracked advisory exceptions — the 2026-12-29 sweep audit
+# found zero RUSTSEC advisories, zero yanked pins, and a license tree
+# fully covered by the shared allowlist (cargo deny check advisories
+# bans licenses sources, all four green, all-features graph, cargo-deny
+# 0.21.0).
+#
+# If a future round must record an exception (unmaintained-crate
+# advisory, license addition), copy the shared default to deny.toml
+# in this repo, extend it with one tracked, commented entry per the
+# file's protocol, and call the workflow with `config: deny.toml`.
+# Never blanket-ignore.
+#
+# FAIL-CLOSED: any advisory/ban/license/source violation fails the job.
+# An UNRUN gate is a vacuous pass — this job runs on every push to main
+# and every PR.
+name: cargo-deny Supply-Chain Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# The reusable workflow declares no concurrency group of its own, so this
+# caller owns it without deadlock risk (the kani-matrix @v2 lesson: never
+# duplicate the callee's group name).
+concurrency:
+  group: deny-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deny:
+    uses: smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v2
+    # No `config` input: the shared default policy (empty advisory ignore
+    # list — no vulnerability may be ignored). No `arguments` override: the
+    # default --all-features matches this repo's CI graph (axum feature in).
