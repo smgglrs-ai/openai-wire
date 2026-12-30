@@ -1,5 +1,47 @@
 # openai-wire status
 
+## 2026-12-30 — the v0.1.1 release round (org #4, the rung-A close)
+
+The small crate round Epic L's tempura close framed: the crate root
+now re-exports the serde default fns (`default_max_tokens`,
+`default_n`, `default_temperature`) and `auth_middleware`, closing
+the root-re-export gap recorded at v0.1.0 — org #4 rung A's note
+(tempura's `openai_wire::types::{...}` default-fn import) and noren
+rung 1's deviation #2 (`openai_wire::auth::auth_middleware`
+qualified; "a v0.1.1 root re-export can ride the next crate round").
+
+- **Zero semantics changed**: name-resolution surface only — no wire
+  byte, no leniency, no parser path; tempura stays the semantic
+  authority (org #4). The `sse` event emitters
+  (`chunk_to_event`/`done_event`/`keep_alive`) stay module-only —
+  no consumer wires them through the crate (tempura keeps its
+  emitters local); deliberate scope, recorded here.
+- **What it un-blocks** (their rounds, not this one — tempura is
+  held by another arc): tempura's next round simplifies
+  `server/src/api.rs`'s `openai_wire::types::{default_max_tokens,
+  default_temperature}` to the root path; noren's
+  `openai_wire::auth::auth_middleware` becomes
+  `openai_wire::auth_middleware`.
+- **The re-exports are pinned by the battery**, not merely
+  nameable: the auth battery (10 tests through a real axum router)
+  now imports `openai_wire::{auth_middleware, AuthConfig}` at the
+  root — exactly the path consumers write; the golden defaults test
+  ties the parsed serde defaults to the root fns by value (256 /
+  1.0 / 1).
+- **Battery under the pinned 1.101.0 floor**: fmt clean; clippy
+  `-D warnings` clean in both feature states; tests **41/0**
+  all-features (lib 10, auth_middleware 10, golden_roundtrip 18,
+  loose_parity 3) and **29/0** no-default (lib 8, auth_middleware 0,
+  golden_roundtrip 18, loose_parity 3) + 0 doc-tests — identical
+  counts to the pre-round baseline, zero drift by construction.
+- **Release**: Cargo.toml 0.1.1, tag `v0.1.1` — the consumers'
+  git-dep pin (README's consuming snippet + AGENTS.md's pointer
+  updated to the evergreen latest-tag phrasing). CI green on the
+  release commit `ddfdde5`: ci run 52705721390 (fmt, clippy both
+  feature states, tests both feature states — every step ran) + the
+  cargo-deny supply-chain gate run 52705722563; the tag points at
+  this entry's commit (docs-only delta, same code).
+
 ## 2026-12-30 — the toolchain-alignment round (org #9, the 2026-12-30 rulings)
 
 The repo's execution of the org-wide toolchain ruling: the floor is now
