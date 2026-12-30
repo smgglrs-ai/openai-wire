@@ -170,10 +170,15 @@ fn minimal_request_gets_tempura_defaults() {
             .unwrap();
     assert_eq!(req.model, "test");
     assert_eq!(req.messages.len(), 1);
-    // tempura's defaults: max_tokens 256, temperature 1.0, n 1
+    // tempura's defaults: max_tokens 256, temperature 1.0, n 1 —
+    // pinned by value AND tied to the crate-root default fns (the
+    // v0.1.1 re-exports, name-resolved here via the glob import).
     assert_eq!(req.max_tokens, 256);
+    assert_eq!(req.max_tokens, default_max_tokens());
     assert_eq!(req.temperature, 1.0);
+    assert_eq!(req.temperature, default_temperature());
     assert_eq!(req.n, 1);
+    assert_eq!(req.n, default_n());
     assert!(!req.stream);
     assert!(req.top_p.is_none());
     assert!(req.tools.is_none());

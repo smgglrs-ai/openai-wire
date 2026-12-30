@@ -1,6 +1,6 @@
 [package]
 name = "openai-wire"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "The smgglrs-ai org's shared OpenAI wire types + SSE chunk codec + bearer-auth middleware, extracted byte-faithfully from tempura (the semantic authority)."
 license = "Apache-2.0"

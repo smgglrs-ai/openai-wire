@@ -29,7 +29,7 @@ Rules a future session must follow:
 - `cargo kani`/cbmc NEVER runs on the laptop (org-wide ban); the
   crate's Kani debt burns down on fishtank under a memory cap.
 - Commits are signed (`git commit -s`); push per step; tag releases
-  (`v0.1.0` is the pin consumers' git deps point at).
+  (the latest tag is the pin consumers' git deps point at).
 - Consumers: navra-model-server (ported, staged diff), tempura
   server (rung A), navra-model-runtime/embedded.rs (rung B),
   navra-model/chat.rs (rung C — has an explicit

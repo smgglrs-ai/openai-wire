@@ -29,8 +29,12 @@ and pull no HTTP stack.
 
 ```toml
 [dependencies]
-openai-wire = { git = "https://github.com/smgglrs-ai/openai-wire", tag = "v0.1.0" }
+openai-wire = { git = "https://github.com/smgglrs-ai/openai-wire", tag = "v0.1.1" }
 ```
+
+The consumer surface — every wire type, the SSE parse surface, the
+serde default fns, and the auth middleware — is re-exported at the
+crate root; no module-qualified paths are needed.
 
 ## The fail-closed contract
 

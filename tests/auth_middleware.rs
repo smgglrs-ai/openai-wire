@@ -10,7 +10,7 @@ use axum::http::{Request, StatusCode};
 use axum::middleware::from_fn_with_state;
 use axum::routing::{get, post};
 use axum::Router;
-use openai_wire::auth::{auth_middleware, AuthConfig};
+use openai_wire::{auth_middleware, AuthConfig};
 use tower::ServiceExt;
 
 fn test_router(config: AuthConfig) -> Router {

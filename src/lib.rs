@@ -26,6 +26,11 @@
 //!   tempura's open-path/prefix + `Bearer`/`x-api-key` semantics,
 //!   navra-model-server's constant-time comparison.
 //!
+//! The crate root re-exports the consumer surface — every wire type,
+//! the SSE parse surface, the serde default fns, and
+//! `auth_middleware` — so no consumer needs a module-qualified path
+//! (the v0.1.1 close of the rung-A qualification gap, org #4).
+//!
 //! ## Verification tier
 //!
 //! Wire format = Tier-0 class under the org's risk-tiered policy.
@@ -47,12 +52,12 @@ pub use chunk::{
 };
 pub use sse::{parse_data_payload, ErrorDetail, ErrorObject, ParseError, SseItem, SseParser};
 pub use types::{
-    ChatChoice, ChatCompletionRequest, ChatCompletionResponse, ChatMessage, ChoiceLogprobs,
-    CompletionChoice, CompletionRequest, CompletionResponse, FunctionCall, FunctionDefinition,
-    JsonSchemaSpec, ModelInfo, ModelList, ResponseFormat, StreamOptions, StringOrArray,
-    TokenLogprobInfo, ToolCall, ToolChoice, ToolChoiceFunction, ToolDefinition, TopLogprobInfo,
-    Usage,
+    default_max_tokens, default_n, default_temperature, ChatChoice, ChatCompletionRequest,
+    ChatCompletionResponse, ChatMessage, ChoiceLogprobs, CompletionChoice, CompletionRequest,
+    CompletionResponse, FunctionCall, FunctionDefinition, JsonSchemaSpec, ModelInfo, ModelList,
+    ResponseFormat, StreamOptions, StringOrArray, TokenLogprobInfo, ToolCall, ToolChoice,
+    ToolChoiceFunction, ToolDefinition, TopLogprobInfo, Usage,
 };
 
 #[cfg(feature = "axum")]
-pub use auth::{constant_time_eq, AuthConfig, DEFAULT_OPEN_PATHS};
+pub use auth::{auth_middleware, constant_time_eq, AuthConfig, DEFAULT_OPEN_PATHS};
