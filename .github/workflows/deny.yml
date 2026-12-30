@@ -2,8 +2,8 @@
 # dependency versions sweep).
 #
 # Calls the org's reusable workflow (smgglrs-ai/.github/.github/workflows/
-# cargo-deny.yml@v4) with the SHARED DEFAULT policy (.github repo's
-# deny.toml at the policy-ref default, v4): this repo's locked tree
+# cargo-deny.yml@v6) with the SHARED DEFAULT policy (.github repo's
+# deny.toml at the policy-ref default, v6): this repo's locked tree
 # carries no tracked advisory exceptions — the 2026-12-29 sweep
 # audit found zero RUSTSEC advisories, zero yanked pins, and a license
 # tree fully covered by the shared allowlist (cargo deny check advisories
@@ -11,6 +11,11 @@
 # 0.21.0). The adoption found and cleared two reusable-workflow bugs on
 # the way (v3: action_ref; v4: the container-relative config path — the
 # runs' numbers are in the .github repo's README versioning section).
+# The v6 bump (2026-12-30) adopts the container toolchain floor
+# (rust-version 1.101.0, the org's floor class) — this repo's own
+# rust-toolchain.toml pins the same, which already took precedence in
+# the container (observed: run 52705915782); the observable gate
+# behavior is unchanged.
 #
 # If a future round must record an exception (unmaintained-crate
 # advisory, license addition), copy the shared default to deny.toml
@@ -40,8 +45,10 @@ concurrency:
 
 jobs:
   deny:
-    uses: smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v4
+    uses: smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v6
     # No `config` input: the shared default policy (empty advisory ignore
     # list — no vulnerability may be ignored). No `arguments` override: the
     # default --all-features matches this repo's CI graph (axum feature in).
-    # No `policy-ref` override: its default (v4) IS this call's pin.
+    # No `policy-ref` override: its default (v6) IS this call's pin.
+    # No `rust-version` override: the v6 default (1.101.0, the org floor)
+    # matches this repo's own rust-toolchain.toml pin.
