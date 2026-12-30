@@ -1,0 +1,6 @@
+# 2026-12-30 org ruling: the toolchain floor across the org is the most
+# recent stable rustc — pinned here so every invocation in this tree
+# resolves 1.101.0 (CI has been running it unpinned since 2026-12-22).
+[toolchain]
+channel = "1.101.0"
+components = ["clippy", "rustfmt"]
