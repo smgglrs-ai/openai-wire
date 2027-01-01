@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# openai-wire pre-commit — the commit-time tool gate.
+#
+# Org law: practice 22 (the owner's 2027-01-01 tool-gating ruling,
+# landed at org@e8b7581 on smgglrs-ai/org main): every repo's
+# fmt/clippy/actionlint-class set gates COMMITS via its tracked
+# .githooks/ directory. `git commit --no-verify` is FORBIDDEN for
+# agent commits. The gate set mirrors this repo's CI set
+# (.github/workflows/ci.yml) — never invented, never weakened.
+#
+# Mirrored from ci.yml's "test" job, exact flags and step names:
+#   - "fmt"                  -> cargo fmt --check
+#     (always; sub-second)
+#   - "clippy (all features)" -> cargo clippy --all-targets --all-features -- -D warnings
+#   - "clippy (core only)"    -> cargo clippy --all-targets --no-default-features -- -D warnings
+#     (both clippy arms only when the staged set touches *.rs,
+#      Cargo.toml or Cargo.lock — docs-only commits skip the build arms)
+#   - actionlint
+#     (only when .github/workflows/*.yml is staged)
+#
+# Toolchain: rust-toolchain.toml pins 1.101.0 + clippy/rustfmt — the
+# same pin ci.yml's dtolnay/rust-toolchain step installs. $HOME/.cargo/bin
+# is prepended to PATH so the rustup proxies resolve the pin; the distro
+# cargo on the default PATH does not read rust-toolchain.toml.
+#
+# Repo setup (once per clone): git config core.hooksPath .githooks
+# actionlint install one-liner:
+#   curl -sL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz | tar xz -C ~/.local/bin actionlint
+#
+# This hook FAILS CLOSED: a missing tool blocks the commit.
+
+set -u -o pipefail
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+export PATH="$HOME/.cargo/bin:$PATH"
+
+fail() {
+    echo "pre-commit: FAIL: $1" >&2
+    exit 1
+}
+
+# --- missing tool -> fail closed, with the install one-liner ----------
+if ! command -v cargo >/dev/null 2>&1; then
+    fail "cargo not found (hook PATH fronts \$HOME/.cargo/bin). Install rustup + the pinned toolchain:
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    rustup toolchain install 1.101.0   # the rust-toolchain.toml pin (clippy + rustfmt)"
+fi
+
+# --- staged-set scoping -----------------------------------------------
+staged=$(git diff --cached --name-only) || fail "could not list staged files"
+
+touch_rust=false
+if grep -Eq '(^|/)([^/]*\.rs|Cargo\.(toml|lock))$' <<<"$staged"; then
+    touch_rust=true
+fi
+touch_workflow=false
+if grep -Eq '^\.github/workflows/.*\.ya?ml$' <<<"$staged"; then
+    touch_workflow=true
+fi
+
+# --- fmt arm (always; mirrors ci.yml step "fmt") -----------------------
+echo "pre-commit: cargo fmt --check"
+cargo fmt --check || fail "cargo fmt --check — run 'cargo fmt' and restage"
+
+# --- clippy arms (mirrors ci.yml steps "clippy (all features)" / "clippy (core only)") ---
+if $touch_rust; then
+    echo "pre-commit: cargo clippy --all-targets --all-features -- -D warnings"
+    cargo clippy --all-targets --all-features -- -D warnings \
+        || fail "clippy (all features) -D warnings — mirrors ci.yml"
+    echo "pre-commit: cargo clippy --all-targets --no-default-features -- -D warnings"
+    cargo clippy --all-targets --no-default-features -- -D warnings \
+        || fail "clippy (core only) -D warnings — mirrors ci.yml"
+fi
+
+# --- actionlint arm (staged workflow yml only) --------------------------
+if $touch_workflow; then
+    if ! command -v actionlint >/dev/null 2>&1; then
+        fail "actionlint not found (staged .github/workflows YAML needs it). Install:
+    curl -sL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz | tar xz -C ~/.local/bin actionlint"
+    fi
+    echo "pre-commit: actionlint"
+    actionlint || fail "actionlint"
+fi
+
+exit 0

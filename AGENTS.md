@@ -30,6 +30,12 @@ Rules a future session must follow:
   crate's Kani debt burns down on fishtank under a memory cap.
 - Commits are signed (`git commit -s`); push per step; tag releases
   (the latest tag is the pin consumers' git deps point at).
+- **Commit gate (org practice 22, `org@e8b7581`)**: `.githooks/pre-commit`
+  gates every commit — after cloning, run `git config core.hooksPath
+  .githooks`; `--no-verify` is forbidden. The gate mirrors ci.yml's lint
+  steps (`fmt --check` always; clippy `-D warnings` in both feature states
+  when the staged set touches `*.rs`/`Cargo.*`; actionlint on staged
+  workflow yml).
 - Consumers: navra-model-server (ported, staged diff), tempura
   server (rung A), navra-model-runtime/embedded.rs (rung B),
   navra-model/chat.rs (rung C — has an explicit
