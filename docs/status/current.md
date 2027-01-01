@@ -1,5 +1,43 @@
 # openai-wire status
 
+## 2027-01-01 — the commit-gate wiring round (org #10, practice 22)
+
+The repo's execution of the owner's tool-gating ruling (org
+[#10](https://github.com/smgglrs-ai/org/issues/10), practice 22, landed
+at `org@e8b7581`): the fmt/clippy/actionlint set now gates every commit
+through a tracked `.githooks/pre-commit` — setup after clone is `git
+config core.hooksPath .githooks` (AGENTS.md carries the line), and
+`--no-verify` is forbidden for agent commits. The hook mirrors ci.yml's
+lint steps exactly (never invented, never weakened): `cargo fmt
+--check` always (sub-second); `cargo clippy --all-targets
+--all-features -- -D warnings` and its no-default twin only when the
+staged set touches `*.rs`/`Cargo.toml`/`Cargo.lock` (docs-only commits
+skip the build arms); actionlint only when `.github/workflows/*.yml`
+is staged. `~/.cargo/bin` is prepended to PATH inside the hook so the
+rustup proxies resolve the shared 1.101.0 pin (the distro cargo on the
+plain PATH ignores rust-toolchain.toml); missing tools fail closed with
+install one-liners.
+
+- **Debt pass: zero drift** — the full gate set on the pre-round tree
+  (tip `4067b9c`, where CI is green): fmt clean, clippy `-D warnings`
+  clean in both feature states, actionlint clean on both workflow
+  files. Counts 0/0/0; no drift-fix commits needed.
+- **Negative controls** (each blocked the commit as designed, then torn
+  down with `git rm --cached` + `rm`; HEAD never moved): an unformatted
+  one-liner in `tests/` blocked at the fmt arm with cargo fmt's diff; a
+  rustfmt-clean `tests/` file with an unused variable blocked at the
+  clippy all-features arm (`error: unused variable ... -D warnings`);
+  a workflow yml with a dangling `needs:` blocked at the actionlint arm
+  (`[job-needs]`) with the clippy arms correctly skipped (non-Rust
+  staged set). The real wiring commit then went through clean — fix
+  path confirmed.
+- **Scope note**: ci.yml also runs `cargo test` in both feature states;
+  per the ruling's fmt/clippy/actionlint class those stay CI-side. This
+  round touched no Rust source — the 2026-12-30 entry's battery counts
+  (41/0 all-features, 29/0 no-default) stand unchanged.
+- Commits: `fc33156` (the wiring commit — hook + AGENTS.md setup
+  rule); this status entry rides its own docs-only commit on top.
+
 ## 2026-12-30 — the v0.1.1 release round (org #4, the rung-A close)
 
 The small crate round Epic L's tempura close framed: the crate root
